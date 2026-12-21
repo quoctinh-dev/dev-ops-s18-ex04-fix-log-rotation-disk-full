@@ -1,0 +1,16 @@
+# Log files generated at runtime
+logs/
+*.log
+*.log.*
+*.gz
+
+# Build outputs
+target/
+build/
+
+# IDE & OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

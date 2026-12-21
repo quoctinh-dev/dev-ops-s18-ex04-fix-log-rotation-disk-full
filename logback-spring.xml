@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="60 seconds">
+
+    <!-- Đường dẫn và tên gốc của file log -->
+    <property name="LOG_DIR" value="logs"/>
+    <property name="LOG_FILE_NAME" value="application"/>
+
+    <!-- Ghi log ra console (hữu ích khi chạy local hoặc xem log qua Docker/systemd) -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d %p %c{1.} [%t] %m%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Đã khắc phục: Sử dụng RollingFileAppender thay cho FileAppender -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/${LOG_FILE_NAME}.log</file>
+
+        <encoder>
+            <pattern>%d %p %c{1.} [%t] %m%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+
+        <!-- Chính sách xoay vòng theo cả ngày và dung lượng file -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <!-- Ví dụ file sau khi xoay vòng: logs/application-2026-07-10.0.log -->
+            <!-- Ghi chú: trên Production có thể thêm đuôi .gz để nén và tiết kiệm ~80-90% dung lượng -->
+            <fileNamePattern>${LOG_DIR}/${LOG_FILE_NAME}-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+
+            <!-- Giới hạn kích thước mỗi file log: 10MB -->
+            <maxFileSize>10MB</maxFileSize>
+
+            <!-- Lưu tối đa 30 ngày -->
+            <maxHistory>30</maxHistory>
+
+            <!-- Chặn trần tổng dung lượng log để phòng ngừa log tăng đột biến làm đầy ổ đĩa -->
+            <totalSizeCap>3GB</totalSizeCap>
+
+            <!-- Tự động dọn file log cũ vượt ngưỡng khi ứng dụng khởi động lại -->
+            <cleanHistoryOnStart>true</cleanHistoryOnStart>
+        </rollingPolicy>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+</configuration>
